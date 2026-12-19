@@ -25,4 +25,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bruce-firmware
-          path: .pio/build/esp32-s3-n16r8-st7789v/firmware.bin
+          path: |
+            .pio/build/esp32-s3-n16r8-st7789v/bootloader.bin
+            .pio/build/esp32-s3-n16r8-st7789v/partitions.bin
+            .pio/build/esp32-s3-n16r8-st7789v/firmware.bin
