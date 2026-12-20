@@ -8,6 +8,7 @@
 #include <Arduino.h>
 #include <interface.h>
 
+#ifdef HAS_TOUCH
 extern CYD28_TouchR touch; // defined by hal/inputs/touch.cpp
 
 static DeviceTouch touchCfg() {
@@ -24,6 +25,7 @@ static DeviceTouch touchCfg() {
     }
     return cfg;
 }
+#endif
 
 void _setup_gpio() {
     bruceConfigPins.irTx = -1;
@@ -37,23 +39,28 @@ void _setup_gpio() {
     bruceConfigPins.outer_bus = {(gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)15};
     bruceConfigPins.PN532_bus = {(gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)15};
 
+#ifdef HAS_TOUCH
     pinMode(XPT2046_SPI_CONFIG_CS_GPIO_NUM, OUTPUT);
     digitalWrite(XPT2046_SPI_CONFIG_CS_GPIO_NUM, HIGH);
+#endif
 }
 
 void _post_setup_gpio() {
     hal_bright_attach(TFT_BL);
     hal_bright_set(TFT_BL, 100);
+#ifdef HAS_TOUCH
     // Use software SPI (GPIO bit-banging) for touch to avoid conflicts with AUX_SPI
     // CYD28_TouchR::begin() with no arguments uses software SPI mode on the defined GPIO pins
     if (!hal_touch_init(touchCfg(), 0, TFT_MOSI == CYD28_TouchR_MOSI)) {
         Serial.println("Touchscreen initialization failed!");
     }
+#endif
 }
 
 void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 
 void InputHandler(void) {
+#ifdef HAS_TOUCH
     static unsigned long lastTouch = 0;
     if (millis() - lastTouch > 200 || LongPress) {
         BruceTouchPoint t;
@@ -62,6 +69,7 @@ void InputHandler(void) {
             hal_touch_apply(t);
         }
     }
+#endif
 }
 
 void powerOff() {}
