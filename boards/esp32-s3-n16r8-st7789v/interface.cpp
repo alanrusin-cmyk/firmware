@@ -1,3 +1,4 @@
+// build-nudge v2 — forces a different binary layout to work around a flashing bug
 #include "CYD28_TouchscreenR.h"
 #include "core/bus_HAL.h"
 #include "core/powerSave.h"
