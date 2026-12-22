@@ -1,4 +1,3 @@
-// build-nudge v2 — forces a different binary layout to work around a flashing bug
 #include "CYD28_TouchscreenR.h"
 #include "core/bus_HAL.h"
 #include "core/powerSave.h"
@@ -38,15 +37,31 @@ static DeviceButtons buttonsCfg() {
 #endif
 
 void _setup_gpio() {
-    bruceConfigPins.irTx = -1;
-    bruceConfigPins.irRx = -1;
     bruceConfigPins.rotation = 1;
     bruceConfigPins.badusb_bus = {(gpio_num_t)-1, (gpio_num_t)-1};
     bruceConfigPins.SDCARD_bus = {
         (gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)-1
-    };
-    bruceConfigPins.outer_bus = {(gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)15};
-    bruceConfigPins.PN532_bus = {(gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)15};
+    }; // sck, miso, mosi, cs
+
+    // Generic/outer SPI bus, used by drivers with no dedicated bus (shares TFT SPI)
+    bruceConfigPins.outer_bus = {(gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)-1};
+
+    // PN532 over I2C (NFC)
+    bruceConfigPins.i2c_bus = {(gpio_num_t)8, (gpio_num_t)9}; // sda, scl
+    bruceConfigPins.rfidModule = PN532_I2C_MODULE;
+
+    // CC1101 and NRF24 share the same physical SPI pins + CS: only one module
+    // is physically installed at a time, swapped by hand on the breadboard.
+    bruceConfigPins.CC1101_bus = {
+        (gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)4, (gpio_num_t)-1, (gpio_num_t)-1
+    }; // sck, miso, mosi, cs, gdo0, gdo2
+    bruceConfigPins.NRF24_bus = {
+        (gpio_num_t)21, (gpio_num_t)38, (gpio_num_t)18, (gpio_num_t)4, (gpio_num_t)5
+    }; // sck, miso, mosi, cs, ce
+
+    // IR receiver + transmitter
+    bruceConfigPins.irRx = 6;
+    bruceConfigPins.irTx = 7;
 
 #ifdef HAS_TOUCH
     pinMode(XPT2046_SPI_CONFIG_CS_GPIO_NUM, OUTPUT);
