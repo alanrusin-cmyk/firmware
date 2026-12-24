@@ -82,12 +82,19 @@ void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 
 void InputHandler(void) {
     static unsigned long tm = 0;
+    static unsigned long lastAlive = 0;
+    if (millis() - lastAlive > 2000) {
+        lastAlive = millis();
+        Serial.println("InputHandler alive");
+    }
+
     if (millis() - tm < 200 && !LongPress) return;
 
 #ifdef HAS_TOUCH
     BruceTouchPoint t;
     checkPowerSaveTime();
     bool _IH_touched = tft.getTouch(&t.x, &t.y);
+    Serial.printf("getTouch returned: %d (x=%d y=%d)\n", _IH_touched, t.x, t.y);
     if (_IH_touched) {
         NextPress = false;
         PrevPress = false;
