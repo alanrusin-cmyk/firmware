@@ -85,7 +85,7 @@ void InputHandler(void) {
     if (millis() - tm < 200 && !LongPress) return;
 
 #ifdef HAS_TOUCH
-    TouchPoint t;
+    BruceTouchPoint t;
     checkPowerSaveTime();
     bool _IH_touched = tft.getTouch(&t.x, &t.y);
     if (_IH_touched) {
