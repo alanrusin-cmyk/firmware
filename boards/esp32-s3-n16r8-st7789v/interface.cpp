@@ -77,13 +77,19 @@ void _post_setup_gpio() {
 void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 
 void InputHandler(void) {
+    static unsigned long lastIH = 0;
+    if (millis() - lastIH > 500) {
+        lastIH = millis();
+        Serial.println("IH alive");
+    }
+
 #ifdef HAS_TOUCH
     static unsigned long lastTouch = 0;
     if (millis() - lastTouch > 200 || LongPress) {
         BruceTouchPoint t;
         if (hal_touch_read(touchCfg(), t)) {
             lastTouch = millis();
-            Serial.printf("touch x=%d y=%d\n", t.x, t.y); // only logs on an actual touch event
+            Serial.printf("touch x=%d y=%d\n", t.x, t.y);
             hal_touch_apply(t);
         }
     }
