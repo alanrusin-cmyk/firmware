@@ -67,11 +67,15 @@ void _setup_gpio() {
 void _post_setup_gpio() {
     hal_bright_attach(TFT_BL);
     hal_bright_set(TFT_BL, 100);
+    Serial.println("post_setup_gpio: brightness done");
 #ifdef HAS_TOUCH
     if (!hal_touch_init(touchCfg(), 0, false)) {
         Serial.println("Touchscreen initialization failed!");
+    } else {
+        Serial.println("Touchscreen initialized OK");
     }
 #endif
+    Serial.println("post_setup_gpio: done");
 }
 
 void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
